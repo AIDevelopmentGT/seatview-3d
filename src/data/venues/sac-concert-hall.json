@@ -1,0 +1,110 @@
+{
+  "$schema": "../venue.schema.json",
+  "id": "sac-concert-hall",
+  "name": "예술의전당 콘서트홀",
+  "shortName": "예당 콘서트홀",
+  "type": "concert-hall",
+  "capacity": 2505,
+  "sourceUrl": "https://www.sac.or.kr/",
+  "isEstimated": true,
+  "dataUpdatedAt": "2026-12",
+  "verifiedFacts": [
+    "공식 총 좌석수 2,505석 구조 반영 (1층 1,508석[일반 1,226+합창석 274] · 2층 568석 · 3층 429석)",
+    "공식 잔향시간(RT60): 만석 기준 약 2.1초 (공석 2.6초) 빈야드 클래식 전용 홀",
+    "무대 뒤편 합창석(Choir) 및 파이프오르간·목재 음향 반사 캐노피 구조 반영"
+  ],
+  "estimationNote": "예술의전당 공식 홈페이지(sac.or.kr) 층별 좌석 규모(2,505석) 및 잔향시간(2.1초) 기반. 구역별 세부 곡률·단차 치수는 근사치입니다.",
+  "stageReference": [0, -13],
+  "floorBounds": {
+    "width": 34,
+    "depth": 44,
+    "center": [0, 0],
+    "shape": "rounded-rect",
+    "calibrationAnchors": [
+      { "id": "nw", "label": "1층 좌상단", "world": [-15, -18] },
+      { "id": "ne", "label": "1층 우상단", "world": [15, -18] },
+      { "id": "se", "label": "1층 후열 우하단", "world": [15, 20] },
+      { "id": "sw", "label": "1층 후열 좌하단", "world": [-15, 20] }
+    ]
+  },
+  "architecture": {
+    "ceilingHeight": 23,
+    "wallRadiusX": 25,
+    "wallRadiusZ": 31,
+    "roofStyle": "theater",
+    "signature": "sac-vineyard-hall"
+  },
+  "acoustics": {
+    "rt60Sec": 2.15,
+    "volumeM3": 24500,
+    "clarityBias": 0.96,
+    "hasLineArrayPA": false,
+    "defaultGenre": "classical",
+    "acousticNote": "만석 기준 RT60 약 2.1초 빈야드 클래식 전용 홀 · 1층 B~D블록 및 2층 중앙에서 자연 잔향과 명료도가 가장 이상적입니다."
+  },
+  "tiers": [
+    {
+      "id": "1F",
+      "name": "1층 오케스트라 (A~E블록 + 합창석 · 1,500석)",
+      "floorElevation": 0.4,
+      "riserHeight": 0.16,
+      "treadDepth": 0.92,
+      "railingHeight": 0.0,
+      "railingType": "solid-wall",
+      "overhangY": 6.4,
+      "overhangStartRow": 17,
+      "sections": [
+        { "id": "1F-A", "name": "1층 A블록", "center": [0, -24], "innerRadiusX": 18, "innerRadiusZ": 18, "angleStartDeg": -35, "angleEndDeg": -22.5, "rowCount": 20, "seatsPerRow": 9, "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -13] },
+        { "id": "1F-B", "name": "1층 B블록", "center": [0, -24], "innerRadiusX": 17.5, "innerRadiusZ": 17.5, "angleStartDeg": -20.5, "angleEndDeg": -7.5, "rowCount": 21, "seatsPerRow": 12, "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -13] },
+        { "id": "1F-C", "name": "1층 C블록", "center": [0, -24], "innerRadiusX": 17.5, "innerRadiusZ": 17.5, "angleStartDeg": -5.8, "angleEndDeg": 5.8, "rowCount": 22, "seatsPerRow": 13, "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -13] },
+        { "id": "1F-D", "name": "1층 D블록", "center": [0, -24], "innerRadiusX": 17.5, "innerRadiusZ": 17.5, "angleStartDeg": 7.5, "angleEndDeg": 20.5, "rowCount": 21, "seatsPerRow": 12, "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -13] },
+        { "id": "1F-E", "name": "1층 E블록", "center": [0, -24], "innerRadiusX": 18, "innerRadiusZ": 18, "angleStartDeg": 22.5, "angleEndDeg": 35, "rowCount": 20, "seatsPerRow": 9, "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -13] },
+        { "id": "CHOIR-L", "name": "합창석 좌", "center": [0, -13], "innerRadiusX": 9.5, "innerRadiusZ": 8.0, "angleStartDeg": 185, "angleEndDeg": 215, "rowCount": 6, "seatsPerRow": 15, "aisleAfterSeats": [], "defaultGrade": "A", "floorElevationOffset": 2.0, "facingTarget": [0, -11.5] },
+        { "id": "CHOIR-C", "name": "합창석 중앙", "center": [0, -13], "innerRadiusX": 9.5, "innerRadiusZ": 8.0, "angleStartDeg": 168, "angleEndDeg": 183, "rowCount": 6, "seatsPerRow": 16, "aisleAfterSeats": [], "defaultGrade": "A", "floorElevationOffset": 2.0, "facingTarget": [0, -11.5] },
+        { "id": "CHOIR-R", "name": "합창석 우", "center": [0, -13], "innerRadiusX": 9.5, "innerRadiusZ": 8.0, "angleStartDeg": 145, "angleEndDeg": 166, "rowCount": 6, "seatsPerRow": 15, "aisleAfterSeats": [], "defaultGrade": "A", "floorElevationOffset": 2.0, "facingTarget": [0, -11.5] }
+      ]
+    },
+    {
+      "id": "2F",
+      "name": "2층 발코니 (A~E블록 · 568석)",
+      "floorElevation": 6.6,
+      "riserHeight": 0.36,
+      "treadDepth": 0.90,
+      "railingHeight": 0.96,
+      "railingType": "bar",
+      "overhangY": 12.8,
+      "overhangStartRow": 8,
+      "sections": [
+        { "id": "2F-A", "name": "2층 A블록", "center": [0, -24], "innerRadiusX": 30, "innerRadiusZ": 30, "angleStartDeg": -35, "angleEndDeg": -22, "rowCount": 10, "seatsPerRow": 10, "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -13] },
+        { "id": "2F-B", "name": "2층 B블록", "center": [0, -24], "innerRadiusX": 29.5, "innerRadiusZ": 29.5, "angleStartDeg": -20, "angleEndDeg": -7, "rowCount": 10, "seatsPerRow": 12, "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -13] },
+        { "id": "2F-C", "name": "2층 C블록", "center": [0, -24], "innerRadiusX": 29.5, "innerRadiusZ": 29.5, "angleStartDeg": -5.5, "angleEndDeg": 5.5, "rowCount": 11, "seatsPerRow": 12, "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -13] },
+        { "id": "2F-D", "name": "2층 D블록", "center": [0, -24], "innerRadiusX": 29.5, "innerRadiusZ": 29.5, "angleStartDeg": 7, "angleEndDeg": 20, "rowCount": 10, "seatsPerRow": 12, "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -13] },
+        { "id": "2F-E", "name": "2층 E블록", "center": [0, -24], "innerRadiusX": 30, "innerRadiusZ": 30, "angleStartDeg": 22, "angleEndDeg": 35, "rowCount": 10, "seatsPerRow": 10, "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -13] }
+      ]
+    },
+    {
+      "id": "3F",
+      "name": "3층 발코니 (A~E블록 · 429석)",
+      "floorElevation": 13.0,
+      "riserHeight": 0.44,
+      "treadDepth": 0.88,
+      "railingHeight": 1.05,
+      "railingType": "bar",
+      "overhangY": null,
+      "overhangStartRow": null,
+      "sections": [
+        { "id": "3F-A", "name": "3층 A블록", "center": [0, -24], "innerRadiusX": 37, "innerRadiusZ": 37, "angleStartDeg": -33, "angleEndDeg": -20, "rowCount": 8, "seatsPerRow": 9, "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -13] },
+        { "id": "3F-B", "name": "3층 B블록", "center": [0, -24], "innerRadiusX": 36.5, "innerRadiusZ": 36.5, "angleStartDeg": -18.5, "angleEndDeg": -6.5, "rowCount": 8, "seatsPerRow": 11, "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -13] },
+        { "id": "3F-C", "name": "3층 C블록", "center": [0, -24], "innerRadiusX": 36.5, "innerRadiusZ": 36.5, "angleStartDeg": -5.2, "angleEndDeg": 5.2, "rowCount": 9, "seatsPerRow": 11, "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -13] },
+        { "id": "3F-D", "name": "3층 D블록", "center": [0, -24], "innerRadiusX": 36.5, "innerRadiusZ": 36.5, "angleStartDeg": 6.5, "angleEndDeg": 18.5, "rowCount": 8, "seatsPerRow": 11, "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -13] },
+        { "id": "3F-E", "name": "3층 E블록", "center": [0, -24], "innerRadiusX": 37, "innerRadiusZ": 37, "angleStartDeg": 20, "angleEndDeg": 33, "rowCount": 8, "seatsPerRow": 9, "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -13] }
+      ]
+    }
+  ],
+  "photoSeatMarkers": [
+    { "seatId": "1F-1F-C-R8-N7", "label": "1층 C블록 8열 7번", "note": "오케스트라 음향·시야 황금 명당" },
+    { "seatId": "2F-2F-C-R1-N6", "label": "2층 C블록 1열 6번", "note": "클래식 팬 최고 선호 2층 정면 1열" },
+    { "seatId": "1F-CHOIR-L-R2-N8", "label": "합창석 좌 2열 8번", "note": "지휘자 표정과 오케스트라 뒤편 시야" },
+    { "seatId": "3F-3F-C-R1-N6", "label": "3층 C블록 1열 6번", "note": "3층 정면 잔향 풍부한 가성비 시야" }
+  ]
+}

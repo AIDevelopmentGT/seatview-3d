@@ -1,0 +1,120 @@
+{
+  "id": "gocheok-dome-tour",
+  "venueId": "gocheok-dome",
+  "concertName": "돔 투어 엔드스테이지 + 대형 돌출 + 스탠딩 A~D",
+  "description": "고척스카이돔 대형 돔 투어 구성. 초대형 LED, 중앙 돌출 스테이지 및 스탠딩 구역.",
+  "mainStage": {
+    "polygon": [
+      [-23.0, -39.0],
+      [23.0, -39.0],
+      [23.0, -27.5],
+      [-23.0, -27.5]
+    ],
+    "height": 1.8,
+    "performerPoint": [0, -29.2],
+    "ledWall": {
+      "width": 36,
+      "height": 12.5,
+      "z": -38.4
+    },
+    "sideScreens": [
+      { "x": -25.5, "y": 8.0, "z": -33.0, "width": 10.5, "height": 7.0, "yawDeg": 22 },
+      { "x": 25.5, "y": 8.0, "z": -33.0, "width": 10.5, "height": 7.0, "yawDeg": -22 }
+    ],
+    "trussHeight": 18.5
+  },
+  "extendedStages": [
+    {
+      "id": "gocheok-runway",
+      "name": "중앙 런웨이",
+      "polygon": [
+        [-2.5, -27.5],
+        [2.5, -27.5],
+        [2.5, 4.0],
+        [-2.5, 4.0]
+      ],
+      "height": 1.65
+    },
+    {
+      "id": "gocheok-center",
+      "name": "중앙 아일랜드 돌출",
+      "polygon": [
+        [-13.5, 4.0],
+        [13.5, 4.0],
+        [13.5, 10.5],
+        [-13.5, 10.5]
+      ],
+      "height": 1.65,
+      "performerPoint": [0, 7.2]
+    }
+  ],
+  "fohBooth": {
+    "polygon": [
+      [-5.5, 25.0],
+      [5.5, 25.0],
+      [5.5, 31.0],
+      [-5.5, 31.0]
+    ],
+    "height": 2.7,
+    "label": "FOH 콘솔"
+  },
+  "standingZones": [
+    {
+      "id": "STAND-A",
+      "code": "A",
+      "name": "스탠딩 A구역",
+      "polygon": [
+        [-22.0, -25.8],
+        [-3.8, -25.8],
+        [-3.8, 2.2],
+        [-22.0, 2.2]
+      ],
+      "fenceEdges": [[0, 1], [1, 2]],
+      "capacity": 1500,
+      "grade": "VIP"
+    },
+    {
+      "id": "STAND-B",
+      "code": "B",
+      "name": "스탠딩 B구역",
+      "polygon": [
+        [3.8, -25.8],
+        [22.0, -25.8],
+        [22.0, 2.2],
+        [3.8, 2.2]
+      ],
+      "fenceEdges": [[0, 1], [3, 0]],
+      "capacity": 1500,
+      "grade": "VIP"
+    },
+    {
+      "id": "STAND-C",
+      "code": "C",
+      "name": "스탠딩 C구역",
+      "polygon": [
+        [-20.0, 12.0],
+        [-1.5, 12.0],
+        [-1.5, 23.5],
+        [-20.0, 23.5]
+      ],
+      "fenceEdges": [[0, 1]],
+      "capacity": 900,
+      "grade": "R"
+    },
+    {
+      "id": "STAND-D",
+      "code": "D",
+      "name": "스탠딩 D구역",
+      "polygon": [
+        [1.5, 12.0],
+        [20.0, 12.0],
+        [20.0, 23.5],
+        [1.5, 23.5]
+      ],
+      "fenceEdges": [[0, 1]],
+      "capacity": 900,
+      "grade": "R"
+    }
+  ],
+  "gradeOverrides": {}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "SEATVIEW 3D — 실측 기반 공연장 시야 & 스탠딩 시뮬레이터",
+  "short_name": "SEATVIEW 3D",
+  "description": "내 키·신발 굽·앞사람·난간 가림률 Raycasting과 스탠딩 입장번호, 배치도 PNG 매퍼를 지원하는 3D 공연장 시야 시뮬레이터",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090B10",
+  "theme_color": "#090B10",
+  "orientation": "any"
+}

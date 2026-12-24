@@ -1,0 +1,120 @@
+{
+  "id": "kspo-cross-stage",
+  "venueId": "kspo-dome",
+  "concertName": "엔드스테이지 + 십자 돌출 (광역 스탠딩)",
+  "description": "본무대에서 중앙 십자 돌출까지 깊게 뻗는 투어 구성. 사방 접근성이 높은 스탠딩 배치.",
+  "mainStage": {
+    "polygon": [
+      [-16.0, -27.8],
+      [16.0, -27.8],
+      [16.0, -19.0],
+      [-16.0, -19.0]
+    ],
+    "height": 1.65,
+    "performerPoint": [0, -20.2],
+    "ledWall": {
+      "width": 26,
+      "height": 9.5,
+      "z": -27.3
+    },
+    "sideScreens": [
+      { "x": -18.2, "y": 6.4, "z": -23.4, "width": 7.8, "height": 5.2, "yawDeg": 26 },
+      { "x": 18.2, "y": 6.4, "z": -23.4, "width": 7.8, "height": 5.2, "yawDeg": -26 }
+    ],
+    "trussHeight": 15.0
+  },
+  "extendedStages": [
+    {
+      "id": "cross-v",
+      "name": "십자 세로 런웨이",
+      "polygon": [
+        [-2.0, -19.0],
+        [2.0, -19.0],
+        [2.0, 14.5],
+        [-2.0, 14.5]
+      ],
+      "height": 1.5,
+      "performerPoint": [0, 0.0]
+    },
+    {
+      "id": "cross-h",
+      "name": "십자 가로 윙",
+      "polygon": [
+        [-14.5, -2.0],
+        [14.5, -2.0],
+        [14.5, 2.0],
+        [-14.5, 2.0]
+      ],
+      "height": 1.5
+    }
+  ],
+  "fohBooth": {
+    "polygon": [
+      [-4.0, 22.0],
+      [4.0, 22.0],
+      [4.0, 26.2],
+      [-4.0, 26.2]
+    ],
+    "height": 2.4,
+    "label": "FOH 콘솔"
+  },
+  "standingZones": [
+    {
+      "id": "STAND-A",
+      "code": "A",
+      "name": "스탠딩 A구역",
+      "polygon": [
+        [-16.0, -17.6],
+        [-3.2, -17.6],
+        [-3.2, -3.2],
+        [-16.0, -3.2]
+      ],
+      "fenceEdges": [[0, 1], [1, 2], [2, 3]],
+      "capacity": 680,
+      "grade": "VIP"
+    },
+    {
+      "id": "STAND-B",
+      "code": "B",
+      "name": "스탠딩 B구역",
+      "polygon": [
+        [3.2, -17.6],
+        [16.0, -17.6],
+        [16.0, -3.2],
+        [3.2, -3.2]
+      ],
+      "fenceEdges": [[0, 1], [2, 3], [3, 0]],
+      "capacity": 680,
+      "grade": "VIP"
+    },
+    {
+      "id": "STAND-C",
+      "code": "C",
+      "name": "스탠딩 C구역",
+      "polygon": [
+        [-15.0, 3.2],
+        [-3.2, 3.2],
+        [-3.2, 16.5],
+        [-15.0, 16.5]
+      ],
+      "fenceEdges": [[0, 1], [1, 2]],
+      "capacity": 580,
+      "grade": "R"
+    },
+    {
+      "id": "STAND-D",
+      "code": "D",
+      "name": "스탠딩 D구역",
+      "polygon": [
+        [3.2, 3.2],
+        [15.0, 3.2],
+        [15.0, 16.5],
+        [3.2, 16.5]
+      ],
+      "fenceEdges": [[0, 1], [3, 0]],
+      "capacity": 580,
+      "grade": "R"
+    }
+  ],
+  "gradeOverrides": {}
+}

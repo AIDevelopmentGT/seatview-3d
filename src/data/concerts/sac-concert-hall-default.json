@@ -1,0 +1,27 @@
+{
+  "id": "sac-symphony-default",
+  "venueId": "sac-concert-hall",
+  "concertName": "교향악단 풀 오케스트라 기본 배치",
+  "description": "예술의전당 콘서트홀 표준 교향악단 무대 및 지휘자·협연자 위치.",
+  "mainStage": {
+    "polygon": [
+      [-10.5, -18.5],
+      [10.5, -18.5],
+      [10.5, -8.5],
+      [-10.5, -8.5]
+    ],
+    "height": 1.05,
+    "performerPoint": [0, -11.5],
+    "ledWall": {
+      "width": 12,
+      "height": 0.2,
+      "z": -18.2
+    },
+    "sideScreens": [],
+    "trussHeight": 14.5
+  },
+  "extendedStages": [],
+  "fohBooth": null,
+  "standingZones": [],
+  "gradeOverrides": {}
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "../venue.schema.json",
+  "id": "bluesquare",
+  "name": "블루스퀘어 우리은행홀",
+  "shortName": "블루스퀘어",
+  "type": "theater",
+  "capacity": 1766,
+  "sourceUrl": "https://www.bluesquare.kr/",
+  "isEstimated": true,
+  "dataUpdatedAt": "2026-12",
+  "verifiedFacts": [
+    "공식 총 좌석수 1,766석 정확 일치 (1층 1,066석 · 2층 430석 · 3층 270석)",
+    "공식 제원 반영: 무대 끝~1층 최후열 약 27m, 2층 1열~무대 약 18.5m",
+    "1층 15열 이후 2층 발코니 오버행 시작 구간 반영"
+  ],
+  "estimationNote": "블루스퀘어 공식 홈페이지(bluesquare.kr) 층별 좌석수(1,066/430/270석) 및 거리 제원 기반. 구역별 세부 곡률·난간 높이는 근사치입니다.",
+  "stageReference": [0, -14],
+  "floorBounds": {
+    "width": 28,
+    "depth": 34,
+    "center": [0, 3],
+    "shape": "rectangle",
+    "calibrationAnchors": [
+      { "id": "nw", "label": "오케스트라 좌상단", "world": [-13, -10] },
+      { "id": "ne", "label": "오케스트라 우상단", "world": [13, -10] },
+      { "id": "se", "label": "1층 후열 우하단", "world": [13, 18] },
+      { "id": "sw", "label": "1층 후열 좌하단", "world": [-13, 18] }
+    ]
+  },
+  "architecture": {
+    "ceilingHeight": 20,
+    "wallRadiusX": 23,
+    "wallRadiusZ": 30,
+    "roofStyle": "theater"
+  },
+  "tiers": [
+    {
+      "id": "1F",
+      "name": "1층 오케스트라 (A·B·C · 1,066석)",
+      "floorElevation": 0.4,
+      "riserHeight": 0.14,
+      "treadDepth": 0.90,
+      "railingHeight": 0.0,
+      "railingType": "solid-wall",
+      "overhangY": 5.35,
+      "overhangStartRow": 15,
+      "sections": [
+        { "id": "1F-A", "name": "1층 A구역", "center": [0, -24], "innerRadiusX": 17, "innerRadiusZ": 17, "angleStartDeg": -27, "angleEndDeg": -10.5, "rowCount": 22, "seatsPerRow": [11, 11, 12, 12, 13, 13, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -14] },
+        { "id": "1F-B", "name": "1층 B구역", "center": [0, -24], "innerRadiusX": 17, "innerRadiusZ": 17, "angleStartDeg": -8.5, "angleEndDeg": 8.5, "rowCount": 22, "seatsPerRow": [18, 18, 19, 19, 20, 20, 20, 20, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 22, 22, 22], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -14] },
+        { "id": "1F-C", "name": "1층 C구역", "center": [0, -24], "innerRadiusX": 17, "innerRadiusZ": 17, "angleStartDeg": 10.5, "angleEndDeg": 27, "rowCount": 22, "seatsPerRow": [11, 11, 12, 12, 13, 13, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -14] }
+      ]
+    },
+    {
+      "id": "2F",
+      "name": "2층 발코니 (A·B·C · 430석)",
+      "floorElevation": 5.8,
+      "riserHeight": 0.34,
+      "treadDepth": 0.88,
+      "railingHeight": 0.98,
+      "railingType": "bar",
+      "overhangY": 11.4,
+      "overhangStartRow": 8,
+      "sections": [
+        { "id": "2F-A", "name": "2층 A구역", "center": [0, -24], "innerRadiusX": 28.5, "innerRadiusZ": 28.5, "angleStartDeg": -27, "angleEndDeg": -10.5, "rowCount": 11, "seatsPerRow": [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -14] },
+        { "id": "2F-B", "name": "2층 B구역", "center": [0, -24], "innerRadiusX": 28.5, "innerRadiusZ": 28.5, "angleStartDeg": -8.5, "angleEndDeg": 8.5, "rowCount": 11, "seatsPerRow": [16, 16, 17, 17, 17, 17, 17, 17, 18, 18, 18], "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -14] },
+        { "id": "2F-C", "name": "2층 C구역", "center": [0, -24], "innerRadiusX": 28.5, "innerRadiusZ": 28.5, "angleStartDeg": 10.5, "angleEndDeg": 27, "rowCount": 11, "seatsPerRow": [11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -14] }
+      ]
+    },
+    {
+      "id": "3F",
+      "name": "3층 발코니 (A·B·C · 270석)",
+      "floorElevation": 11.7,
+      "riserHeight": 0.44,
+      "treadDepth": 0.86,
+      "railingHeight": 1.08,
+      "railingType": "bar",
+      "overhangY": null,
+      "overhangStartRow": null,
+      "sections": [
+        { "id": "3F-A", "name": "3층 A구역", "center": [0, -24], "innerRadiusX": 34.5, "innerRadiusZ": 34.5, "angleStartDeg": -25, "angleEndDeg": -10, "rowCount": 8, "seatsPerRow": [9, 9, 9, 9, 9, 9, 10, 10], "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -14] },
+        { "id": "3F-B", "name": "3층 B구역", "center": [0, -24], "innerRadiusX": 34.5, "innerRadiusZ": 34.5, "angleStartDeg": -8.5, "angleEndDeg": 8.5, "rowCount": 8, "seatsPerRow": [15, 15, 15, 15, 15, 15, 16, 16], "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -14] },
+        { "id": "3F-C", "name": "3층 C구역", "center": [0, -24], "innerRadiusX": 34.5, "innerRadiusZ": 34.5, "angleStartDeg": 10, "angleEndDeg": 25, "rowCount": 8, "seatsPerRow": [9, 9, 9, 9, 9, 9, 10, 10], "aisleAfterSeats": [], "defaultGrade": "A", "facingTarget": [0, -14] }
+      ]
+    }
+  ],
+  "photoSeatMarkers": [
+    { "seatId": "1F-1F-B-R5-N10", "label": "1층 B구역 5열 10번", "note": "오케스트라 중앙 황금열 기준점" },
+    { "seatId": "1F-1F-B-R16-N11", "label": "1층 B구역 16열 11번", "note": "15열 이후 2층 오버행 천장 간섭 확인" },
+    { "seatId": "2F-2F-B-R1-N8", "label": "2층 B구역 1열 8번", "note": "무대 직선 18.5m 발코니 1열 난간 기준점" },
+    { "seatId": "3F-3F-B-R1-N8", "label": "3층 B구역 1열 8번", "note": "3층 발코니 난간·급경사 기준점" }
+  ]
+}

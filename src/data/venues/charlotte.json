@@ -1,0 +1,84 @@
+{
+  "$schema": "../venue.schema.json",
+  "id": "charlotte",
+  "name": "샤롯데씨어터",
+  "shortName": "샤롯데",
+  "type": "theater",
+  "capacity": 1241,
+  "sourceUrl": "https://www.charlottetheater.co.kr/",
+  "isEstimated": true,
+  "dataUpdatedAt": "2026-12",
+  "verifiedFacts": [
+    "공식 총 좌석수 1,241석 정확 일치 (1층 725석 · 2층 516석)",
+    "1층 14열부터 2층 발코니 오버행 구간 시작 반영",
+    "2층 8열 중간 안전난간 메쉬 및 Raycasting 가림 반영"
+  ],
+  "estimationNote": "국내 최초 뮤지컬 전용극장 공식 객석 규모(1층 725석·2층 516석) 및 1층 14열 오버행·2층 8열 중간 난간 구조 기반. 세부 단차·난간 치수는 근사치입니다.",
+  "stageReference": [0, -12],
+  "floorBounds": {
+    "width": 25,
+    "depth": 28,
+    "center": [0, 2],
+    "shape": "rectangle",
+    "calibrationAnchors": [
+      { "id": "nw", "label": "1층 좌상단", "world": [-11, -8] },
+      { "id": "ne", "label": "1층 우상단", "world": [11, -8] },
+      { "id": "se", "label": "1층 후열 우하단", "world": [11, 15] },
+      { "id": "sw", "label": "1층 후열 좌하단", "world": [-11, 15] }
+    ]
+  },
+  "architecture": {
+    "ceilingHeight": 17,
+    "wallRadiusX": 20,
+    "wallRadiusZ": 26,
+    "roofStyle": "theater"
+  },
+  "tiers": [
+    {
+      "id": "1F",
+      "name": "1층 오케스트라 (A·B·C · 725석)",
+      "floorElevation": 0.35,
+      "riserHeight": 0.12,
+      "treadDepth": 0.90,
+      "railingHeight": 0.0,
+      "railingType": "solid-wall",
+      "overhangY": 4.95,
+      "overhangStartRow": 14,
+      "sections": [
+        { "id": "1F-A", "name": "1층 A구역", "center": [0, -22], "innerRadiusX": 15.5, "innerRadiusZ": 15.5, "angleStartDeg": -28, "angleEndDeg": -11, "rowCount": 19, "seatsPerRow": [8, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -12] },
+        { "id": "1F-B", "name": "1층 B구역", "center": [0, -22], "innerRadiusX": 15.5, "innerRadiusZ": 15.5, "angleStartDeg": -9, "angleEndDeg": 9, "rowCount": 19, "seatsPerRow": [14, 15, 15, 16, 16, 16, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -12] },
+        { "id": "1F-C", "name": "1층 C구역", "center": [0, -22], "innerRadiusX": 15.5, "innerRadiusZ": 15.5, "angleStartDeg": 11, "angleEndDeg": 28, "rowCount": 19, "seatsPerRow": [8, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12], "aisleAfterSeats": [], "defaultGrade": "VIP", "facingTarget": [0, -12] }
+      ]
+    },
+    {
+      "id": "2F",
+      "name": "2층 발코니 (A·B·C · 516석 · 8열 중간난간)",
+      "floorElevation": 5.3,
+      "riserHeight": 0.35,
+      "treadDepth": 0.88,
+      "railingHeight": 0.96,
+      "railingType": "bar",
+      "overhangY": null,
+      "overhangStartRow": null,
+      "midRailings": [
+        {
+          "id": "charlotte-2f-row8-railing",
+          "label": "2층 8열 중간 안전난간",
+          "beforeRow": 8,
+          "height": 0.94
+        }
+      ],
+      "sections": [
+        { "id": "2F-A", "name": "2층 A구역", "center": [0, -22], "innerRadiusX": 25.0, "innerRadiusZ": 25.0, "angleStartDeg": -27, "angleEndDeg": -10.5, "rowCount": 13, "seatsPerRow": [11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12], "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -12] },
+        { "id": "2F-B", "name": "2층 B구역", "center": [0, -22], "innerRadiusX": 25.0, "innerRadiusZ": 25.0, "angleStartDeg": -8.8, "angleEndDeg": 8.8, "rowCount": 13, "seatsPerRow": [16, 16, 16, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18], "aisleAfterSeats": [], "defaultGrade": "R", "facingTarget": [0, -12] },
+        { "id": "2F-C", "name": "2층 C구역", "center": [0, -22], "innerRadiusX": 25.0, "innerRadiusZ": 25.0, "angleStartDeg": 10.5, "angleEndDeg": 27, "rowCount": 13, "seatsPerRow": [11, 11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12], "aisleAfterSeats": [], "defaultGrade": "S", "facingTarget": [0, -12] }
+      ]
+    }
+  ],
+  "photoSeatMarkers": [
+    { "seatId": "1F-1F-B-R4-N8", "label": "1층 B구역 4열 8번", "note": "무대 근접 배우 표정 최상 시야" },
+    { "seatId": "1F-1F-B-R15-N9", "label": "1층 B구역 15열 9번", "note": "14열 이후 2층 오버행 천장 확인 기준점" },
+    { "seatId": "2F-2F-B-R1-N8", "label": "2층 B구역 1열 8번", "note": "2층 발코니 1열 난간 시야" },
+    { "seatId": "2F-2F-B-R8-N7", "label": "2층 B구역 8열 7번", "note": "샤롯데 2층 8열 중간 난간 시야 간섭 기준점" }
+  ]
+}

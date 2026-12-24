@@ -1,0 +1,36 @@
+{
+  "id": "bluesquare-musical",
+  "venueId": "bluesquare",
+  "concertName": "대극장 프로시니엄 기본 무대",
+  "description": "블루스퀘어 우리은행홀 표준 대극장 프로시니엄 무대 및 1층 후열 FOH 음향 데스크.",
+  "mainStage": {
+    "polygon": [
+      [-11.5, -21.5],
+      [11.5, -21.5],
+      [11.5, -10.5],
+      [-11.5, -10.5]
+    ],
+    "height": 1.15,
+    "performerPoint": [0, -13.0],
+    "ledWall": {
+      "width": 16,
+      "height": 7.8,
+      "z": -20.5
+    },
+    "sideScreens": [],
+    "trussHeight": 12.0
+  },
+  "extendedStages": [],
+  "fohBooth": {
+    "polygon": [
+      [-2.8, 12.2],
+      [2.8, 12.2],
+      [2.8, 14.8],
+      [-2.8, 14.8]
+    ],
+    "height": 1.65,
+    "label": "음향 FOH"
+  },
+  "standingZones": [],
+  "gradeOverrides": {}
+}

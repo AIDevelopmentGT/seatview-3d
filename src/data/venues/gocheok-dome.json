@@ -1,0 +1,148 @@
+{
+  "$schema": "../venue.schema.json",
+  "id": "gocheok-dome",
+  "name": "고척스카이돔",
+  "shortName": "고척돔",
+  "type": "arena",
+  "capacity": 18000,
+  "sourceUrl": "https://www.sisul.or.kr/open_content/skydome/",
+  "isEstimated": true,
+  "dataUpdatedAt": "2026-12",
+  "verifiedFacts": [
+    "콘서트 엔드스테이지 1~4층 구역 체계 반영 (101~114 / 201~210 / 301~314 / 401~414구역)",
+    "4층 스카이석 급경사(약 35~38°, 단차 58cm / 열간격 80cm -> 35.9°) 실측 경사각 반영",
+    "외야 무대 설치 + 내야/상단 스탠드 감싸는 돔 구조"
+  ],
+  "estimationNote": "서울시설공단 고척스카이돔 제원 및 콘서트 구역 체계 기반. 4층 35.9° 급경사를 물리 단차로 반영했으며 세부 구역 좌석수는 근사치입니다.",
+  "stageReference": [0, -32],
+  "floorBounds": {
+    "width": 70,
+    "depth": 80,
+    "center": [0, 0],
+    "shape": "ellipse",
+    "calibrationAnchors": [
+      { "id": "nw", "label": "플로어 좌상단", "world": [-32, -34] },
+      { "id": "ne", "label": "플로어 우상단", "world": [32, -34] },
+      { "id": "se", "label": "플로어 우하단", "world": [32, 34] },
+      { "id": "sw", "label": "플로어 좌하단", "world": [-32, 34] }
+    ]
+  },
+  "architecture": {
+    "ceilingHeight": 58,
+    "wallRadiusX": 82,
+    "wallRadiusZ": 88,
+    "roofStyle": "dome"
+  },
+  "tiers": [
+    {
+      "id": "1F",
+      "name": "1층 스탠드 (101~114구역)",
+      "floorElevation": 1.8,
+      "riserHeight": 0.30,
+      "treadDepth": 0.88,
+      "railingHeight": 1.05,
+      "railingType": "glass-bar",
+      "overhangY": 11.4,
+      "overhangStartRow": 12,
+      "sections": [
+        { "id": "101", "name": "101구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -112, "angleEndDeg": -97, "rowCount": 16, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "VIP" },
+        { "id": "102", "name": "102구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -95.5, "angleEndDeg": -80.5, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [7], "defaultGrade": "VIP" },
+        { "id": "103", "name": "103구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -79, "angleEndDeg": -64, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "VIP" },
+        { "id": "104", "name": "104구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -62.5, "angleEndDeg": -47.5, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "105", "name": "105구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -46, "angleEndDeg": -31, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "106", "name": "106구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -29.5, "angleEndDeg": -15, "rowCount": 16, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "107", "name": "107구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": -13.5, "angleEndDeg": -0.8, "rowCount": 16, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "VIP" },
+        { "id": "108", "name": "108구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 0.8, "angleEndDeg": 13.5, "rowCount": 16, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "VIP" },
+        { "id": "109", "name": "109구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 15, "angleEndDeg": 29.5, "rowCount": 16, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "110", "name": "110구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 31, "angleEndDeg": 46, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "111", "name": "111구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 47.5, "angleEndDeg": 62.5, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "112", "name": "112구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 64, "angleEndDeg": 79, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "VIP" },
+        { "id": "113", "name": "113구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 80.5, "angleEndDeg": 95.5, "rowCount": 16, "seatsPerRow": 15, "aisleAfterSeats": [7], "defaultGrade": "VIP" },
+        { "id": "114", "name": "114구역", "center": [0, 0], "innerRadiusX": 37.5, "innerRadiusZ": 42, "angleStartDeg": 97, "angleEndDeg": 112, "rowCount": 16, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "VIP" }
+      ]
+    },
+    {
+      "id": "2F",
+      "name": "2층 스탠드 (201~210구역)",
+      "floorElevation": 9.8,
+      "riserHeight": 0.36,
+      "treadDepth": 0.86,
+      "railingHeight": 1.08,
+      "railingType": "bar",
+      "overhangY": 18.2,
+      "overhangStartRow": 8,
+      "sections": [
+        { "id": "201", "name": "201구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": -102, "angleEndDeg": -84, "rowCount": 12, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "R" },
+        { "id": "202", "name": "202구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": -82, "angleEndDeg": -64, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [7], "defaultGrade": "R" },
+        { "id": "203", "name": "203구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": -62, "angleEndDeg": -44, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "204", "name": "204구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": -42, "angleEndDeg": -24, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "205", "name": "205구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": -22, "angleEndDeg": -1, "rowCount": 12, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "206", "name": "206구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": 1, "angleEndDeg": 22, "rowCount": 12, "seatsPerRow": 16, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "207", "name": "207구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": 24, "angleEndDeg": 42, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "208", "name": "208구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": 44, "angleEndDeg": 62, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "R" },
+        { "id": "209", "name": "209구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": 64, "angleEndDeg": 82, "rowCount": 12, "seatsPerRow": 15, "aisleAfterSeats": [7], "defaultGrade": "R" },
+        { "id": "210", "name": "210구역", "center": [0, 0], "innerRadiusX": 49, "innerRadiusZ": 53.5, "angleStartDeg": 84, "angleEndDeg": 102, "rowCount": 12, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "R" }
+      ]
+    },
+    {
+      "id": "3F",
+      "name": "3층 스탠드 (301~314구역)",
+      "floorElevation": 17.4,
+      "riserHeight": 0.44,
+      "treadDepth": 0.84,
+      "railingHeight": 1.12,
+      "railingType": "bar",
+      "overhangY": 25.4,
+      "overhangStartRow": 7,
+      "sections": [
+        { "id": "301", "name": "301구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -108, "angleEndDeg": -94, "rowCount": 10, "seatsPerRow": 13, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "302", "name": "302구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -92.5, "angleEndDeg": -78.5, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "303", "name": "303구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -77, "angleEndDeg": -63, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "304", "name": "304구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -61.5, "angleEndDeg": -47.5, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "305", "name": "305구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -46, "angleEndDeg": -32, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "306", "name": "306구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -30.5, "angleEndDeg": -16, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "307", "name": "307구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": -14.5, "angleEndDeg": -0.8, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "308", "name": "308구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 0.8, "angleEndDeg": 14.5, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "309", "name": "309구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 16, "angleEndDeg": 30.5, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "310", "name": "310구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 32, "angleEndDeg": 46, "rowCount": 10, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "S" },
+        { "id": "311", "name": "311구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 47.5, "angleEndDeg": 61.5, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "312", "name": "312구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 63, "angleEndDeg": 77, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "313", "name": "313구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 78.5, "angleEndDeg": 92.5, "rowCount": 10, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "S" },
+        { "id": "314", "name": "314구역", "center": [0, 0], "innerRadiusX": 57.5, "innerRadiusZ": 62.0, "angleStartDeg": 94, "angleEndDeg": 108, "rowCount": 10, "seatsPerRow": 13, "aisleAfterSeats": [7], "defaultGrade": "S" }
+      ]
+    },
+    {
+      "id": "4F",
+      "name": "4층 스카이석 (401~414구역 · 35.9° 급경사)",
+      "floorElevation": 25.0,
+      "riserHeight": 0.58,
+      "treadDepth": 0.80,
+      "railingHeight": 1.18,
+      "railingType": "bar",
+      "overhangY": null,
+      "overhangStartRow": null,
+      "sections": [
+        { "id": "401", "name": "401구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -104, "angleEndDeg": -90, "rowCount": 14, "seatsPerRow": 13, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "402", "name": "402구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -88.5, "angleEndDeg": -74.5, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "403", "name": "403구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -73, "angleEndDeg": -59, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "404", "name": "404구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -57.5, "angleEndDeg": -43.5, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "405", "name": "405구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -42, "angleEndDeg": -28, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "406", "name": "406구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -26.5, "angleEndDeg": -13, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "407", "name": "407구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": -11.5, "angleEndDeg": -0.8, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "408", "name": "408구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 0.8, "angleEndDeg": 11.5, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "409", "name": "409구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 13, "angleEndDeg": 26.5, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "410", "name": "410구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 28, "angleEndDeg": 42, "rowCount": 14, "seatsPerRow": 15, "aisleAfterSeats": [8], "defaultGrade": "A" },
+        { "id": "411", "name": "411구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 43.5, "angleEndDeg": 57.5, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "412", "name": "412구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 59, "angleEndDeg": 73, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "413", "name": "413구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 74.5, "angleEndDeg": 88.5, "rowCount": 14, "seatsPerRow": 14, "aisleAfterSeats": [7], "defaultGrade": "A" },
+        { "id": "414", "name": "414구역", "center": [0, 0], "innerRadiusX": 65.0, "innerRadiusZ": 69.5, "angleStartDeg": 90, "angleEndDeg": 104, "rowCount": 14, "seatsPerRow": 13, "aisleAfterSeats": [7], "defaultGrade": "A" }
+      ]
+    }
+  ],
+  "photoSeatMarkers": [
+    { "seatId": "1F-107-R2-N8", "label": "107구역 2열 8번", "note": "1층 정면 전방 시야 기준점" },
+    { "seatId": "2F-206-R1-N8", "label": "206구역 1열 8번", "note": "2층 난간 간섭 기준점" },
+    { "seatId": "4F-407-R1-N8", "label": "407구역 1열 8번", "note": "4층 35.9° 급경사·난간 기준점" },
+    { "seatId": "4F-408-R12-N8", "label": "408구역 12열 8번", "note": "4층 최후열 원거리 시야" }
+  ]
+}
