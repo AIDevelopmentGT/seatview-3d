@@ -367,6 +367,36 @@ body,
   gap: 12px;
 }
 
+.info-collapse-btn {
+  flex-shrink: 0;
+  margin-left: auto;
+  align-self: flex-start;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.info-collapse-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+  background: var(--control-bg);
+}
+
+.info-card-wrap.collapsed {
+  padding-bottom: 12px;
+}
+
+.info-card-wrap.collapsed > :not(.info-card-head) {
+  display: none;
+}
+
 .rank-badge {
   width: 42px;
   height: 42px;

@@ -64,6 +64,7 @@ export class HudController {
   private lastStructureKey = '';
   private lastTopbarKey = '';
   private currentSeats: ComputedSeat[] = [];
+  private infoCollapsed = false;
 
   constructor(root: HTMLElement, actions: HudActions) {
     this.root = root;
@@ -128,6 +129,7 @@ export class HudController {
     // Clean Reels/Shorts recording mode
     this.topbarEl.classList.toggle('hidden', state.recordMode);
     this.infoCardEl.classList.toggle('hidden', state.blueprintMode || state.recordMode);
+    this.infoCardEl.classList.toggle('collapsed', this.infoCollapsed);
     this.bottomSheetEl.classList.toggle('hidden', state.blueprintMode || state.recordMode);
     this.recordBarEl.classList.toggle('hidden', !state.recordMode);
 
@@ -405,6 +407,7 @@ export class HudController {
             <div class="info-kicker">${state.venue.name} · 수용 약 ${state.venue.capacity.toLocaleString()}명</div>
             <div class="info-location">구역·좌석 클릭 또는 자리 직접 입력</div>
           </div>
+          ${this.infoCollapseBtnHtml()}
         </div>
         ${quickFormHtml}
         <div class="overview-hint">
@@ -419,6 +422,7 @@ export class HudController {
           }
         </div>
       `;
+      this.bindInfoCollapseBtn();
       this.bindQuickJumpForm();
       this.infoCardEl
         .querySelector('#btn-compare-price')
@@ -477,6 +481,7 @@ export class HudController {
           </div>
           <div class="info-location">${locationTitle}</div>
         </div>
+        ${this.infoCollapseBtnHtml()}
       </div>
 
       <div class="info-verdict">${analysis.verdict}</div>
@@ -578,6 +583,7 @@ export class HudController {
       </div>
     `;
 
+    this.bindInfoCollapseBtn();
     this.bindQuickJumpForm();
     this.infoCardEl
       .querySelector('#btn-compare-price')
@@ -645,6 +651,25 @@ export class HudController {
       if (entryNumEl) entryNumEl.value = String(val);
       this.actions.onStandingEntryChange(val);
     });
+  }
+
+  private infoCollapseBtnHtml(): string {
+    return `<button class="info-collapse-btn" id="btn-info-collapse" type="button" aria-expanded="${this.infoCollapsed ? 'false' : 'true'}" aria-label="${this.infoCollapsed ? '시야 정보 펼치기' : '시야 정보 접기'}">${this.infoCollapsed ? '펼치기' : '접기'}</button>`;
+  }
+
+  private bindInfoCollapseBtn(): void {
+    this.infoCardEl
+      .querySelector('#btn-info-collapse')
+      ?.addEventListener('click', () => {
+        this.infoCollapsed = !this.infoCollapsed;
+        this.infoCardEl.classList.toggle('collapsed', this.infoCollapsed);
+        const btn = this.infoCardEl.querySelector<HTMLButtonElement>('#btn-info-collapse');
+        if (btn) {
+          btn.textContent = this.infoCollapsed ? '펼치기' : '접기';
+          btn.setAttribute('aria-expanded', this.infoCollapsed ? 'false' : 'true');
+          btn.setAttribute('aria-label', this.infoCollapsed ? '시야 정보 펼치기' : '시야 정보 접기');
+        }
+      });
   }
 
   private renderSheetHeader(state: AppState): void {
