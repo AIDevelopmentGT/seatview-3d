@@ -4,6 +4,7 @@ import type { CameraViewMode } from '../engine/CameraController';
 import type { ViewingPosture } from '../engine/OcclusionAnalyzer';
 import type { FrontPersonMode } from '../engine/StandingEngine';
 import type { AppState } from './store';
+import type { VehicleMode } from '../transport/types';
 
 export interface UrlParamsState {
   venueId?: string;
@@ -21,6 +22,9 @@ export interface UrlParamsState {
   frontDevicesRaised?: boolean;
   viewMode?: CameraViewMode;
   fovDeg?: number;
+  transportMode?: VehicleMode;
+  transportConfigId?: string;
+  transportSeatCode?: string;
 }
 
 const VALID_POSTURES = new Set<ViewingPosture>([
@@ -106,6 +110,15 @@ export function parseUrlState(): UrlParamsState {
     out.fovDeg = Math.round(fov);
   }
 
+  const t = params.get('t');
+  if (t === 'rail' || t === 'bus' || t === 'air') {
+    out.transportMode = t;
+    const tc = params.get('tc');
+    if (tc) out.transportConfigId = tc;
+    const ts = params.get('ts');
+    if (ts) out.transportSeatCode = ts;
+  }
+
   // Decode zero-server shared custom venue/concert payload from URL hash (#s=... or legacy #c=...)
   if (window.location.hash.startsWith('#s=')) {
     try {
@@ -141,6 +154,26 @@ export function parseUrlState(): UrlParamsState {
 
 export function syncStateToUrl(state: AppState): void {
   const params = new URLSearchParams();
+
+  if (state.transportMode !== 'concert') {
+    params.set('t', state.transportMode);
+    if (state.transportConfigId) params.set('tc', state.transportConfigId);
+    if (state.transportSeatCode) params.set('ts', state.transportSeatCode);
+    params.set('h', String(Math.round(state.heightCm)));
+    params.set('heel', String(Math.round(state.heelCm)));
+    params.set('mode', state.viewMode === 'first-person' ? 'first-person' : 'overview');
+    if (state.fovDeg !== 54) {
+      params.set('fov', String(Math.round(state.fovDeg)));
+    }
+    const transportUrl = `${window.location.pathname}?${params.toString()}`;
+    try {
+      window.history.replaceState(null, '', transportUrl);
+    } catch {
+      // Ignore history restrictions in sandboxed environments
+    }
+    return;
+  }
+
   params.set('venue', state.venueId);
   params.set('preset', state.presetId);
 

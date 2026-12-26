@@ -35,6 +35,18 @@ import { parseUrlState, syncStateToUrl } from './state/urlSync';
 import { HudController } from './ui/HudController';
 import type { ConcertPreset } from './types/concert';
 import type { ComputedSeat } from './types/venue';
+import { TransportBuilder, type TransportBuildResult } from './transport/TransportBuilder';
+import {
+  DEFAULT_TRANSPORT_CONFIG,
+  getTransportConfig,
+  getTransportLayout,
+} from './transport/data';
+import type {
+  TransportConfigDef,
+  TransportMode,
+  VehicleMode,
+} from './transport/types';
+import type { GazePreset } from './ui/TransportHudController';
 
 class SeatViewApp {
   private sceneManager: SceneManager;
@@ -57,6 +69,13 @@ class SeatViewApp {
   private pickRaycaster = new THREE.Raycaster();
   private toastTimer: number | null = null;
 
+  // Transport (KTX·SRT / 고속버스 / 비행기) 3D sub-modes
+  private transportBuilder = new TransportBuilder();
+  private currentTransportBuild: TransportBuildResult | null = null;
+  private lastTransportConfigByMode: Partial<Record<VehicleMode, string>> = {};
+  private venueBackground: THREE.Color | THREE.Texture | null = null;
+  private venueFog: THREE.Fog | THREE.FogExp2 | null = null;
+
   constructor() {
     const sceneCanvas = document.getElementById(
       'scene-canvas',
@@ -76,6 +95,8 @@ class SeatViewApp {
     this.sceneManager = new SceneManager(sceneCanvas);
     this.sceneManager.scene.add(this.standingEngine.root);
     this.sceneManager.scene.add(this.occlusionAnalyzer.frontSeatGroup);
+    this.venueBackground = this.sceneManager.scene.background;
+    this.venueFog = this.sceneManager.scene.fog;
 
     // Initialize state from URL query & zero-server shared custom venue/concert hash
     const urlInit = parseUrlState();
@@ -90,6 +111,16 @@ class SeatViewApp {
     const defaultAcousticGenre = getVenueAcoustics(initialVenue).defaultGenre;
     this.acousticsEngine.setGenre(defaultAcousticGenre);
 
+    const initialTransportMode: TransportMode = urlInit.transportMode ?? 'concert';
+    let initialTransportConfig: TransportConfigDef | null = null;
+    if (initialTransportMode !== 'concert') {
+      const requested = getTransportConfig(urlInit.transportConfigId);
+      initialTransportConfig =
+        requested && requested.mode === initialTransportMode
+          ? requested
+          : getTransportConfig(DEFAULT_TRANSPORT_CONFIG[initialTransportMode]);
+    }
+
     const initialState: AppState = {
       venueId: initialVenue.id,
       presetId: initialPreset.id,
@@ -97,14 +128,14 @@ class SeatViewApp {
         urlInit.customConcert && urlInit.customConcert.venueId === initialVenue.id
           ? urlInit.customConcert
           : null,
-      viewMode: urlInit.viewMode ?? 'overview',
+      viewMode: initialTransportMode !== 'concert' ? 'overview' : (urlInit.viewMode ?? 'overview'),
       blueprintMode: false,
       recordMode: false,
       mobileToolsOpen: false,
 
       selectedSectionId: null,
-      selectedSeatId: urlInit.seatId ?? null,
-      selectedStandingZoneId: urlInit.standingZoneId ?? null,
+      selectedSeatId: initialTransportMode !== 'concert' ? null : (urlInit.seatId ?? null),
+      selectedStandingZoneId: initialTransportMode !== 'concert' ? null : (urlInit.standingZoneId ?? null),
       standingEntryNumber: urlInit.entryNumber ?? 120,
       standingDensity: urlInit.density ?? 4.0,
 
@@ -126,6 +157,12 @@ class SeatViewApp {
       acousticsPlaying: false,
       acousticGenre: defaultAcousticGenre,
       acoustics: null,
+
+      transportMode: initialTransportMode,
+      transportConfigId: initialTransportConfig?.id ?? null,
+      transportSeatCode: null,
+      transportConfig: initialTransportConfig,
+      transportSeat: null,
 
       venue: initialVenue,
       concert: initialPreset,
@@ -292,6 +329,17 @@ class SeatViewApp {
       onJumpToSeat: (seatId) => this.selectSeatById(seatId, true),
       onJumpToSectionRowSeat: (sectionId, row, seatNum) =>
         this.jumpToSectionRowSeat(sectionId, row, seatNum),
+
+      onSetTransportMode: (mode) => this.setTransportMode(mode),
+      onSelectTransportConfig: (configId) => this.switchTransportConfig(configId),
+      onSelectTransportSeat: (code) => this.selectTransportSeat(code, true),
+      onTransportQuickJump: (q) => this.handleTransportQuickJump(q),
+      onTransportBackOverview: () => this.returnToTransportOverview(),
+      onTransportOpenSeatMap: () => {
+        this.store.setState({ mobileToolsOpen: false });
+        this.hud.expandTransportSheet();
+      },
+      onTransportGaze: (preset) => this.handleTransportGaze(preset),
     });
 
     this.store.subscribe((state) => {
@@ -312,7 +360,18 @@ class SeatViewApp {
 
     // Build initial scene and apply any URL-restored seat/standing/mode
     this.rebuildVenueAndConcert(initialVenue.id, initialPreset);
-    this.restoreInitialSelection(urlInit);
+    if (initialTransportMode !== 'concert' && initialTransportConfig) {
+      this.enterTransportMode(
+        initialTransportMode,
+        initialTransportConfig.id,
+        urlInit.transportSeatCode ?? null,
+      );
+      if (urlInit.fovDeg !== undefined) {
+        this.cameraController.setFpFov(urlInit.fovDeg);
+      }
+    } else {
+      this.restoreInitialSelection(urlInit);
+    }
 
     const vp = this.sceneManager.getViewportSize();
     this.cameraController.resize(vp.width, vp.height);
@@ -898,7 +957,382 @@ class SeatViewApp {
     );
   }
 
+  // -------------------------------------------------------------------
+  // Transport sub-modes (KTX·SRT / 고속버스 / 비행기)
+  // -------------------------------------------------------------------
+
+  private setVenueSceneVisible(visible: boolean): void {
+    if (this.currentVenueBuild) this.currentVenueBuild.root.visible = visible;
+    if (this.currentStageBuild) this.currentStageBuild.root.visible = visible;
+    this.standingEngine.root.visible = visible;
+    this.occlusionAnalyzer.frontSeatGroup.visible = visible;
+  }
+
+  private disposeTransportScene(): void {
+    if (this.currentTransportBuild) {
+      this.sceneManager.scene.remove(this.currentTransportBuild.root);
+      this.currentTransportBuild.dispose();
+      this.currentTransportBuild = null;
+    }
+  }
+
+  private buildTransportScene(configId: string): TransportBuildResult | null {
+    this.disposeTransportScene();
+    const layout = getTransportLayout(configId);
+    if (!layout) return null;
+    const build = this.transportBuilder.build(layout);
+    this.sceneManager.scene.add(build.root);
+    this.currentTransportBuild = build;
+    return build;
+  }
+
+  private applyTransportSceneState(): void {
+    this.setVenueSceneVisible(false);
+    this.sceneManager.setVenueLightsEnabled(false);
+    this.sceneManager.scene.background = new THREE.Color('#a9c9e8');
+    this.sceneManager.scene.fog = new THREE.FogExp2('#c3d8ea', 0.0012);
+  }
+
+  private restoreVenueSceneState(): void {
+    this.setVenueSceneVisible(true);
+    this.sceneManager.setVenueLightsEnabled(true);
+    this.sceneManager.scene.background = this.venueBackground;
+    this.sceneManager.scene.fog = this.venueFog;
+  }
+
+  private transportOverviewParams(layout: TransportBuildResult['layout']): {
+    target: THREE.Vector3;
+    distance: number;
+    yaw: number;
+    pitch: number;
+  } {
+    const aspect = Math.max(
+      0.42,
+      window.innerWidth / Math.max(1, window.innerHeight),
+    );
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(25));
+    const yaw = 0.42;
+    const pitch = 1.02;
+    // Ground-plane extents projected onto the tilted camera view
+    const projectedV =
+      layout.lengthM * Math.cos(yaw) * Math.sin(pitch) +
+      layout.halfWidthM * Math.sin(yaw) * Math.sin(pitch) +
+      2.4;
+    const projectedH =
+      layout.lengthM * Math.sin(yaw) +
+      layout.halfWidthM * 2 * Math.cos(yaw) +
+      1.8;
+    const distV = projectedV / (2 * tanHalfFov * 0.82);
+    const distH = projectedH / (2 * tanHalfFov * aspect * 0.82);
+    const distance = Math.max(distV, distH, 10);
+    return {
+      target: new THREE.Vector3(0, 0.75, 0),
+      distance,
+      yaw,
+      pitch,
+    };
+  }
+
+  private frameTransportOverview(animate: boolean): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    build.setRoofVisible(false);
+    const p = this.transportOverviewParams(build.layout);
+    if (animate) {
+      this.cameraController.transitionToCustomOverview(
+        p.target,
+        p.distance,
+        p.yaw,
+        p.pitch,
+      );
+    } else {
+      this.cameraController.frameCustomOverview(
+        p.target,
+        p.distance,
+        p.yaw,
+        p.pitch,
+      );
+    }
+  }
+
+  private enterTransportMode(
+    mode: VehicleMode,
+    configId: string | null,
+    seatCode: string | null,
+  ): void {
+    const requested = getTransportConfig(configId);
+    const config =
+      requested && requested.mode === mode
+        ? requested
+        : getTransportConfig(DEFAULT_TRANSPORT_CONFIG[mode]);
+    if (!config) return;
+    this.blueprintTool.close();
+    this.standingEngine.clearCrowd();
+    this.occlusionAnalyzer.clearFrontSpectators();
+    this.cameraController.setFirstPersonPitchLimits(1.25, 0.82);
+    const build = this.buildTransportScene(config.id);
+    if (!build) return;
+    this.applyTransportSceneState();
+    this.lastTransportConfigByMode[mode] = config.id;
+    this.store.setState({
+      transportMode: mode,
+      transportConfigId: config.id,
+      transportConfig: config,
+      transportSeatCode: null,
+      transportSeat: null,
+      blueprintMode: false,
+      recordMode: false,
+      mobileToolsOpen: false,
+      viewMode: 'overview',
+      selectedSectionId: null,
+      selectedSeatId: null,
+      selectedSeat: null,
+      selectedStandingZoneId: null,
+      standingPlacement: null,
+      analysis: null,
+      acoustics: null,
+      compareMode: 'none',
+    });
+    this.frameTransportOverview(false);
+    if (seatCode) {
+      this.selectTransportSeat(seatCode, false);
+    }
+  }
+
+  private setTransportMode(mode: TransportMode): void {
+    const current = this.store.getState().transportMode;
+    if (mode === current) return;
+    if (mode === 'concert') {
+      this.disposeTransportScene();
+      this.restoreVenueSceneState();
+      this.cameraController.setFirstPersonPitchLimits(0.72, 0.72);
+      this.store.setState({
+        transportMode: 'concert',
+        transportConfigId: null,
+        transportConfig: null,
+        transportSeatCode: null,
+        transportSeat: null,
+        viewMode: 'overview',
+        mobileToolsOpen: false,
+        recordMode: false,
+        selectedSeatId: null,
+        selectedSeat: null,
+        selectedStandingZoneId: null,
+        standingPlacement: null,
+        analysis: null,
+        acoustics: null,
+      });
+      this.venueBuilder.setSeatHighlights(null, null);
+      this.returnToOverview();
+      this.showToast('공연장 모드로 돌아왔습니다.');
+      return;
+    }
+    const previousConfig = this.lastTransportConfigByMode[mode];
+    this.enterTransportMode(
+      mode,
+      previousConfig ?? DEFAULT_TRANSPORT_CONFIG[mode],
+      null,
+    );
+    this.showToast(
+      mode === 'rail'
+        ? 'KTX·SRT 모드 — 차량과 좌석을 선택하세요.'
+        : mode === 'bus'
+          ? '고속버스 모드 — 차량과 좌석을 선택하세요.'
+          : '비행기 모드 — 기종과 좌석을 선택하세요.',
+    );
+  }
+
+  private switchTransportConfig(configId: string): void {
+    const config = getTransportConfig(configId);
+    if (!config || this.store.getState().transportMode === 'concert') return;
+    const build = this.buildTransportScene(config.id);
+    if (!build) return;
+    this.applyTransportSceneState();
+    this.lastTransportConfigByMode[config.mode] = config.id;
+    this.store.setState({
+      transportConfigId: config.id,
+      transportConfig: config,
+      transportSeatCode: null,
+      transportSeat: null,
+      viewMode: 'overview',
+      mobileToolsOpen: false,
+    });
+    this.frameTransportOverview(false);
+    this.showToast(`${config.name} 로드 완료`);
+  }
+
+  private transportEyeHeightM(heightCm: number): number {
+    // Seated eye height above the cabin floor (≈1.22 m at 165 cm, sitting height + seat cushion)
+    return Math.max(1.10, Math.min(1.36, 1.22 + (heightCm - 165) * 0.0035));
+  }
+
+  private transportBaseEye(seat: { x: number; z: number; facing: 1 | -1 }, heightCm: number): THREE.Vector3 {
+    // Seated eye sits nearly above the seat centre (≈3 cm forward)
+    return new THREE.Vector3(seat.x, this.transportEyeHeightM(heightCm), seat.z + (seat.facing === -1 ? -0.03 : 0.03));
+  }
+
+  private selectTransportSeat(code: string, animate: boolean): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    const seat = build.layout.seatByCode.get(code);
+    if (!seat) return;
+    const s = this.store.getState();
+    const prevMode = s.viewMode;
+    const eye = this.transportBaseEye(seat, s.heightCm);
+    const eyeY = eye.y;
+    const forwardYaw = seat.facing === -1 ? 0 : Math.PI;
+    const look = new THREE.Vector3(
+      eye.x - Math.sin(forwardYaw) * 3,
+      eyeY + 0.02,
+      eye.z - Math.cos(forwardYaw) * 3,
+    );
+    this.cameraController.setFirstPersonPitchLimits(1.25, 0.82);
+    build.setRoofVisible(true);
+    build.setSelectedSeat(code);
+    build.setHoverSeat(null);
+    if (!animate || prevMode === 'first-person') {
+      this.cameraController.setFpFov(54);
+    }
+    this.cameraController.enterFirstPerson(
+      eye,
+      look,
+      animate && prevMode !== 'first-person',
+    );
+    this.store.setState({
+      transportSeatCode: seat.code,
+      transportSeat: seat,
+      viewMode: 'first-person',
+      mobileToolsOpen: false,
+    });
+    if (animate && prevMode !== 'first-person') {
+      const label =
+        build.layout.config.mode === 'bus'
+          ? `${seat.code}번 좌석`
+          : `${seat.row}열 ${seat.colKey}석`;
+      this.showToast(`${label} 시야로 이동합니다.`);
+    }
+  }
+
+  private returnToTransportOverview(): void {
+    const build = this.currentTransportBuild;
+    if (!build || this.store.getState().transportMode === 'concert') return;
+    build.setSelectedSeat(null);
+    build.setHoverSeat(null);
+    this.frameTransportOverview(true);
+    this.store.setState({
+      viewMode: 'overview',
+      transportSeatCode: null,
+      transportSeat: null,
+    });
+    this.sceneManager.canvas.style.cursor = 'grab';
+  }
+
+  private handleTransportGaze(preset: GazePreset): void {
+    const s = this.store.getState();
+    const seat = s.transportSeat;
+    if (!seat || s.viewMode !== 'first-person') return;
+    const forwardYaw = seat.facing === -1 ? 0 : Math.PI;
+    const baseEye = this.transportBaseEye(seat, s.heightCm);
+    if (preset === 'forward' || preset === 'reset') {
+      this.cameraController.moveFirstPersonEye(baseEye);
+      this.cameraController.setFirstPersonGaze(forwardYaw, 0);
+      this.showToast(
+        preset === 'reset'
+          ? '시선을 정면으로 맞췄습니다.'
+          : seat.facing === -1
+            ? '진행 방향 정면을 바라봅니다.'
+            : '역방향 좌석 — 좌석 정면(뒤쪽)을 바라봅니다.',
+      );
+    } else if (preset === 'window') {
+      const left = seat.x <= 0.011;
+      // Aim slightly forward of perpendicular so the window frame / pillar stays in view
+      const offset = 0.32;
+      const yaw = left ? Math.PI / 2 - offset : -(Math.PI / 2 - offset);
+      this.cameraController.moveFirstPersonEye(baseEye);
+      this.cameraController.setFirstPersonGaze(yaw, 0.0);
+      this.showToast(
+        seat.windowSided ? '창밖을 바라봅니다.' : '가까운 창문 쪽을 바라봅니다.',
+      );
+    } else {
+      // Lean forward over the knees and look down into the legroom space
+      const lean = new THREE.Vector3(
+        seat.x,
+        baseEye.y - 0.08,
+        baseEye.z + (seat.facing === -1 ? -0.3 : 0.3),
+      );
+      this.cameraController.moveFirstPersonEye(lean);
+      this.cameraController.setFirstPersonGaze(forwardYaw, -1.05);
+      this.showToast('내 발밑 레그룸 공간을 내려다봅니다.');
+    }
+  }
+
+  private handleTransportQuickJump(raw: string): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    const layout = build.layout;
+    const mode = layout.config.mode;
+    const compact = raw.replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    let code: string | null = null;
+    if (mode === 'bus') {
+      if (/^\d+$/.test(compact)) code = String(Number(compact));
+    } else {
+      const m = compact.match(/^(\d+)([A-Z])$/);
+      if (m) code = `${Number(m[1])}${m[2]}`;
+    }
+    if (code && layout.seatByCode.has(code)) {
+      this.selectTransportSeat(code, true);
+      return;
+    }
+    this.showToast(
+      mode === 'bus'
+        ? '예: "12" (좌석 번호) 형식으로 입력하세요.'
+        : '예: "12A" 형식으로 입력하세요.',
+    );
+  }
+
+  private handleTransportViewportHover(ndcX: number, ndcY: number): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    const s = this.store.getState();
+    if (s.viewMode === 'first-person') {
+      build.setHoverSeat(null);
+      return;
+    }
+    this.pickRaycaster.setFromCamera(
+      new THREE.Vector2(ndcX, ndcY),
+      this.cameraController.getActiveCamera(),
+    );
+    const hits = this.pickRaycaster.intersectObject(build.seatPickMesh, false);
+    if (hits.length > 0 && hits[0].instanceId !== undefined) {
+      const seat = build.layout.seats[hits[0].instanceId];
+      build.setHoverSeat(seat?.code ?? null);
+      this.sceneManager.canvas.style.cursor = 'pointer';
+      return;
+    }
+    build.setHoverSeat(null);
+    this.sceneManager.canvas.style.cursor = 'grab';
+  }
+
+  private handleTransportViewportClick(ndcX: number, ndcY: number): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    if (this.store.getState().viewMode === 'first-person') return;
+    this.pickRaycaster.setFromCamera(
+      new THREE.Vector2(ndcX, ndcY),
+      this.cameraController.getActiveCamera(),
+    );
+    const hits = this.pickRaycaster.intersectObject(build.seatPickMesh, false);
+    if (hits.length > 0 && hits[0].instanceId !== undefined) {
+      const seat = build.layout.seats[hits[0].instanceId];
+      if (seat) this.selectTransportSeat(seat.code, true);
+    }
+  }
+
   private handleViewportHover(ndcX: number, ndcY: number): void {
+    if (this.store.getState().transportMode !== 'concert') {
+      this.handleTransportViewportHover(ndcX, ndcY);
+      return;
+    }
     const s = this.store.getState();
     if (s.blueprintMode || s.viewMode === 'first-person' || !this.currentVenueBuild) {
       return;
@@ -935,6 +1369,10 @@ class SeatViewApp {
   }
 
   private handleViewportClick(ndcX: number, ndcY: number): void {
+    if (this.store.getState().transportMode !== 'concert') {
+      this.handleTransportViewportClick(ndcX, ndcY);
+      return;
+    }
     const s = this.store.getState();
     if (s.blueprintMode || !this.currentVenueBuild) return;
     if (s.viewMode === 'first-person') return;
@@ -1222,6 +1660,10 @@ class SeatViewApp {
 
   private capturePng(): void {
     const s = this.store.getState();
+    if (s.transportMode !== 'concert' && this.currentTransportBuild) {
+      this.captureTransportPng(s);
+      return;
+    }
     const locationLabel = s.standingPlacement
       ? `${s.standingPlacement.zone.name} ${s.standingPlacement.entryNumber}번`
       : s.selectedSeat
@@ -1262,6 +1704,50 @@ class SeatViewApp {
     const a = document.createElement('a');
     a.href = dataUrl;
     a.download = `seatview-${s.venueId}-${Date.now()}.png`;
+    a.click();
+    this.showToast('시야 스펙 합성 PNG 이미지를 저장했습니다.');
+  }
+
+  private captureTransportPng(s: AppState): void {
+    const build = this.currentTransportBuild;
+    if (!build) return;
+    const cfg = build.layout.config;
+    const seat = s.transportSeat;
+    const eyeCm = (this.transportEyeHeightM(s.heightCm) * 100).toFixed(0);
+    const locationLabel = seat
+      ? cfg.mode === 'bus'
+        ? `${seat.code}번 좌석 (${seat.sideLabel})`
+        : `${seat.row}열 ${seat.colKey}석 (${seat.sideLabel})`
+      : `${cfg.name} 전체 조감`;
+    const distanceLabel = seat
+      ? `피치 ${seat.pitchMm}mm · 폭 ${seat.widthMm}mm${cfg.mode === 'rail' ? ` · ${seat.directionLabel}` : ''}`
+      : `대표 배열 ${build.layout.seats.length}석 · 피치 ${cfg.pitchMm}mm`;
+    const occlusionLabel = seat
+      ? `${seat.windowLabel}${seat.wingNote ? ` · ${seat.wingNote}` : ''}`
+      : cfg.configNote;
+    const dataUrl = this.sceneManager.captureCompositePng({
+      venueName: cfg.shortName,
+      concertName: `${cfg.classLabel} · ${build.layout.seats.length}석`,
+      locationLabel,
+      rank: seat ? (cfg.mode === 'bus' ? 'BUS' : seat.colKey) : '3D',
+      verdict: seat ? seat.summary : '교통수단 3D 좌석 시야',
+      distanceLabel,
+      occlusionLabel,
+      userSpecLabel: `키 ${s.heightCm}cm 기준 눈높이 ${eyeCm}cm`,
+    });
+
+    const isCoarsePointer =
+      window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (isCoarsePointer) {
+      this.store.setState({
+        capturePreviewUrl: dataUrl,
+        mobileToolsOpen: false,
+      });
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `seatview-${cfg.id}-${Date.now()}.png`;
     a.click();
     this.showToast('시야 스펙 합성 PNG 이미지를 저장했습니다.');
   }

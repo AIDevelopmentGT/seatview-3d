@@ -42,6 +42,8 @@ export class CameraController {
   private targetFpPitch = 0;
   private defaultFpYaw = 0;
   private defaultFpPitch = 0;
+  private fpPitchDownLimit = 0.72;
+  private fpPitchUpLimit = 0.72;
   private fpFov = 54;
   private targetFpFov = 54;
   public readonly minFpFov = 14;
@@ -131,6 +133,93 @@ export class CameraController {
     if (this.mode !== 'first-person') return;
     this.targetFpYaw = this.defaultFpYaw;
     this.targetFpPitch = this.defaultFpPitch;
+  }
+
+  /** Frame an arbitrary custom scene (transport cabin) immediately in orbit overview. */
+  public frameCustomOverview(
+    target: THREE.Vector3,
+    distance: number,
+    yaw: number,
+    pitch: number,
+  ): void {
+    this.mode = 'overview';
+    this.transition.active = false;
+    this.orbitTarget.copy(target);
+    this.targetOrbitTarget.copy(target);
+    this.orbitYaw = yaw;
+    this.targetOrbitYaw = yaw;
+    this.orbitPitch = pitch;
+    this.targetOrbitPitch = pitch;
+    this.orbitDistance = distance;
+    this.targetOrbitDistance = distance;
+    this.minOrbitDist = Math.max(2, distance * 0.06);
+    this.maxOrbitDist = Math.max(120, distance * 3.2);
+    this.perspectiveCamera.fov = 50;
+    this.perspectiveCamera.updateProjectionMatrix();
+    this.applyOrbitCamera();
+    this.onModeCameraChange?.(this.perspectiveCamera);
+  }
+
+  /** Smoothly return to a custom overview target from any perspective mode. */
+  public transitionToCustomOverview(
+    target: THREE.Vector3,
+    distance: number,
+    yaw: number,
+    pitch: number,
+    duration = 0.6,
+  ): void {
+    const prevMode = this.mode;
+    this.mode = 'overview';
+    const endPos = this.sphericalToPos(target, distance, yaw, pitch);
+    this.orbitTarget.copy(target);
+    this.targetOrbitTarget.copy(target);
+    this.orbitDistance = distance;
+    this.targetOrbitDistance = distance;
+    this.orbitYaw = yaw;
+    this.targetOrbitYaw = yaw;
+    this.orbitPitch = pitch;
+    this.targetOrbitPitch = pitch;
+    if (prevMode === 'first-person' || prevMode === 'overview' || prevMode === 'section') {
+      this.startTransition(endPos, target, 50, duration);
+    } else {
+      this.transition.active = false;
+      this.perspectiveCamera.fov = 50;
+      this.perspectiveCamera.updateProjectionMatrix();
+      this.applyOrbitCamera();
+    }
+    this.onModeCameraChange?.(this.perspectiveCamera);
+    this.onFovChange?.(Math.round(this.targetFpFov));
+  }
+
+  /** Point the first-person camera at an absolute yaw/pitch (radians). */
+  public setFirstPersonGaze(yaw: number, pitch: number): void {
+    this.targetFpYaw = yaw;
+    this.targetFpPitch = Math.max(
+      -this.fpPitchDownLimit,
+      Math.min(this.fpPitchUpLimit, pitch),
+    );
+  }
+
+  /** Move the first-person eye to another seated pose (e.g. leaning forward). */
+  public moveFirstPersonEye(eyePos: THREE.Vector3): void {
+    this.fpPosition.copy(eyePos);
+    if (this.mode === 'first-person' && !this.transition.active) {
+      this.applyFirstPersonCamera();
+    }
+  }
+
+  /** Adjust how far the first-person camera can tilt down/up (radians). */
+  public setFirstPersonPitchLimits(down: number, up: number): void {
+    this.fpPitchDownLimit = Math.max(0.3, down);
+    this.fpPitchUpLimit = Math.max(0.3, up);
+    this.targetFpPitch = Math.max(
+      -this.fpPitchDownLimit,
+      Math.min(this.fpPitchUpLimit, this.targetFpPitch),
+    );
+  }
+
+  public getFirstPersonGaze(): { yaw: number; pitch: number } {
+    return { yaw: this.targetFpYaw, pitch: this.targetFpPitch };
   }
 
   public resize(width: number, height: number): void {
@@ -565,8 +654,8 @@ export class CameraController {
       const fovScale = this.fpFov / 54;
       this.targetFpYaw += dx * 0.0017 * fovScale;
       this.targetFpPitch = Math.max(
-        -0.72,
-        Math.min(0.72, this.targetFpPitch + dy * 0.0015 * fovScale),
+        -this.fpPitchDownLimit,
+        Math.min(this.fpPitchUpLimit, this.targetFpPitch + dy * 0.0015 * fovScale),
       );
     } else if (this.mode === 'plan-2d') {
       const worldPerPx =

@@ -15,6 +15,7 @@ export class SceneManager {
   public readonly canvas: HTMLCanvasElement;
   public readonly renderer: THREE.WebGLRenderer;
   public readonly scene: THREE.Scene;
+  private venueLightGroup = new THREE.Group();
 
   private activeCamera: THREE.Camera | null = null;
   private rafId: number | null = null;
@@ -55,19 +56,26 @@ export class SceneManager {
   private setupLighting(): void {
     const hemi = new THREE.HemisphereLight(0xdce6f5, 0x1a1f2b, 0.9);
     hemi.position.set(0, 45, 0);
-    this.scene.add(hemi);
+    this.venueLightGroup.add(hemi);
 
     const keyDir = new THREE.DirectionalLight(0xf6f8fc, 1.15);
     keyDir.position.set(22, 42, 26);
-    this.scene.add(keyDir);
+    this.venueLightGroup.add(keyDir);
 
     const rimDir = new THREE.DirectionalLight(0x88a8d4, 0.55);
     rimDir.position.set(-28, 30, -24);
-    this.scene.add(rimDir);
+    this.venueLightGroup.add(rimDir);
 
     const stageSpot = new THREE.PointLight(0xfff1d6, 35, 65, 1.5);
     stageSpot.position.set(0, 11, -14);
-    this.scene.add(stageSpot);
+    this.venueLightGroup.add(stageSpot);
+
+    this.scene.add(this.venueLightGroup);
+  }
+
+  /** Venue lights are muted while a transport cabin (with its own lighting) is shown. */
+  public setVenueLightsEnabled(enabled: boolean): void {
+    this.venueLightGroup.visible = enabled;
   }
 
   public setActiveCamera(camera: THREE.Camera): void {

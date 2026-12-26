@@ -1551,3 +1551,360 @@ input[type='range']::-webkit-slider-thumb {
     max-height: 52dvh;
   }
 }
+
+/* =====================================================================
+   Transport expansion — mode switch bar + KTX·SRT / 고속버스 / 비행기 HUD
+   ===================================================================== */
+
+.mode-switch-bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 14px;
+  background: var(--glass-bar);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+.mode-switch-tabs {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--control-bg-inset);
+}
+
+.mode-switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.mode-switch-btn:hover {
+  color: var(--text-primary);
+}
+
+.mode-switch-btn.active {
+  background: #f2f4f8;
+  color: #090b10;
+}
+
+.mode-switch-note {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Transport info card (reuses .info-card-wrap) */
+.transport-info-card {
+  width: min(424px, calc(100% - 24px));
+}
+
+.transport-mode-badge {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #dfe4ec;
+}
+
+.transport-seat-badge {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  padding: 0 4px;
+}
+
+.transport-dir-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.transport-dir-chip.fwd {
+  color: #7fd6a4;
+  border-color: rgba(72, 186, 135, 0.5);
+  background: rgba(72, 186, 135, 0.12);
+}
+
+.transport-dir-chip.back {
+  color: #f0b070;
+  border-color: rgba(229, 174, 73, 0.5);
+  background: rgba(229, 174, 73, 0.12);
+}
+
+.transport-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.transport-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
+}
+
+.transport-badge.good {
+  color: #8fd9b1;
+  border-color: rgba(72, 186, 135, 0.4);
+  background: rgba(72, 186, 135, 0.1);
+}
+
+.transport-badge.warn {
+  color: #ecc27f;
+  border-color: rgba(229, 174, 73, 0.42);
+  background: rgba(229, 174, 73, 0.1);
+}
+
+.transport-metric-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.transport-detail-list {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.transport-detail-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.transport-detail-key {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.transport-detail-val strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.gaze-bar {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gaze-buttons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.transport-quick-form {
+  flex: 1 1 100%;
+}
+
+.transport-quick-form .quick-jump-form {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.transport-feature-list {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Transport bottom sheet */
+.transport-sheet .sheet-content {
+  max-height: 46vh;
+}
+
+.transport-sheet-tabs {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.transport-sheet-quick {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.tseat-grid {
+  display: grid;
+  row-gap: 4px;
+  column-gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.tseat-row {
+  display: contents;
+}
+
+.tseat-row-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 2px;
+}
+
+.tseat-empty {
+  display: block;
+  height: 24px;
+}
+
+.tseat-btn {
+  position: relative;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
+}
+
+.tseat-btn:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tseat-btn.side-window {
+  border-color: rgba(79, 168, 238, 0.45);
+  background: rgba(79, 168, 238, 0.13);
+  color: #cfe8ff;
+}
+
+.tseat-btn.single {
+  border-color: rgba(72, 186, 135, 0.5);
+  background: rgba(72, 186, 135, 0.16);
+  color: #bff0d5;
+}
+
+.tseat-btn.exit {
+  box-shadow: inset 0 0 0 1.5px rgba(220, 94, 90, 0.85);
+}
+
+.tseat-btn.wing::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e5ae49;
+}
+
+.tseat-btn.backward {
+  border-style: dashed;
+}
+
+.tseat-dir {
+  font-size: 8px;
+  line-height: 1;
+  margin-left: 1px;
+  color: #e5ae49;
+  font-weight: 700;
+}
+
+.tseat-btn.active {
+  border-color: #f2f4f8 !important;
+  background: #f2f4f8 !important;
+  color: #090b10 !important;
+  border-style: solid;
+}
+
+.tseat-btn.active .tseat-dir {
+  color: #090b10;
+}
+
+.tseat-btn.active.wing::after {
+  background: #a97c1f;
+}
+
+.transport-legend {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .mode-switch-bar {
+    padding: 5px 10px;
+    gap: 6px;
+  }
+  .mode-switch-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .mode-switch-btn {
+    padding: 5px 4px;
+    font-size: 11.5px;
+  }
+  .mode-switch-note {
+    display: none;
+  }
+  .transport-info-card {
+    width: calc(100% - 16px);
+  }
+  .transport-detail-list {
+    max-height: none;
+  }
+  .tseat-btn {
+    height: 26px;
+    font-size: 11px;
+  }
+}

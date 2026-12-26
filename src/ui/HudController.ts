@@ -4,12 +4,27 @@ import { computeEyeOffsetMeters, type ViewingPosture } from '../engine/Occlusion
 import type { FrontPersonMode } from '../engine/StandingEngine';
 import type { AppState, SheetTab } from '../state/store';
 import type { AcousticGenre, ComputedSeat } from '../types/venue';
+import type { TransportMode } from '../transport/types';
+import { getTransportConfigsForMode, getTransportLayout } from '../transport/data';
+import {
+  TransportHudController,
+  type GazePreset,
+} from './TransportHudController';
 
 export interface HudActions {
   onSelectVenue: (venueId: string) => void;
   onOpenVenueCreator: () => void;
   onSelectPreset: (presetId: string) => void;
   onSetViewMode: (mode: 'overview' | 'plan-2d') => void;
+
+  // Transport sub-modes (KTX·SRT / 고속버스 / 비행기)
+  onSetTransportMode: (mode: TransportMode) => void;
+  onSelectTransportConfig: (configId: string) => void;
+  onSelectTransportSeat: (code: string) => void;
+  onTransportQuickJump: (query: string) => void;
+  onTransportBackOverview: () => void;
+  onTransportOpenSeatMap: () => void;
+  onTransportGaze: (preset: GazePreset) => void;
   onToggleBlueprintMode: () => void;
   onToggleRecordMode: () => void;
   onToggleMobileTools: () => void;
@@ -52,7 +67,11 @@ export class HudController {
   private actions: HudActions;
 
   private topbarEl!: HTMLElement;
+  private modeSwitchEl!: HTMLElement;
   private infoCardEl!: HTMLElement;
+  private transportInfoCardEl!: HTMLElement;
+  private transportSheetEl!: HTMLElement;
+  private transportHud!: TransportHudController;
   private recordBarEl!: HTMLElement;
   private bottomSheetEl!: HTMLElement;
   private sheetHandleSummaryEl!: HTMLElement;
@@ -63,6 +82,7 @@ export class HudController {
 
   private lastStructureKey = '';
   private lastTopbarKey = '';
+  private lastModeSwitchKey = '';
   private currentSeats: ComputedSeat[] = [];
   private infoCollapsed = false;
 
@@ -70,6 +90,18 @@ export class HudController {
     this.root = root;
     this.actions = actions;
     this.buildShell();
+    this.transportHud = new TransportHudController(
+      this.transportInfoCardEl,
+      this.transportSheetEl,
+      {
+        onSelectSeat: (code) => this.actions.onSelectTransportSeat(code),
+        onQuickJump: (q) => this.actions.onTransportQuickJump(q),
+        onBackToOverview: () => this.actions.onTransportBackOverview(),
+        onGaze: (p) => this.actions.onTransportGaze(p),
+        onAdjustFov: (d) => this.actions.onAdjustFov(d),
+        onSetFovPreset: (fov, label) => this.actions.onSetFovPreset(fov, label),
+      },
+    );
   }
 
   public setAvailableSeats(seats: ComputedSeat[]): void {
@@ -78,11 +110,17 @@ export class HudController {
     this.lastTopbarKey = '';
   }
 
+  public expandTransportSheet(): void {
+    this.transportHud.expandSheet();
+  }
+
   private buildShell(): void {
     this.root.innerHTML = `
       <div class="hud-top-stack">
         <header class="hud-topbar" id="hud-topbar"></header>
+        <nav class="mode-switch-bar" id="hud-mode-switch" aria-label="시뮬레이터 모드 전환"></nav>
         <section class="info-card-wrap" id="hud-info-card"></section>
+        <section class="info-card-wrap transport-info hidden" id="transport-info-card"></section>
       </div>
       <div class="record-exit-bar hidden" id="hud-record-bar"></div>
       <div class="hud-toast hidden" id="hud-toast"></div>
@@ -95,14 +133,18 @@ export class HudController {
           </button>
           <div class="sheet-content collapsed" id="sheet-content"></div>
         </section>
+        <section class="bottom-sheet transport-sheet hidden" id="transport-bottom-sheet"></section>
         <footer class="disclaimer-bar">
-          비공식 3D 예상 시야 · 실제 좌석도와 다를 수 있음 · 공연장·예매처와 무관
+          비공식 3D 예상 시야 · 실제 좌석도와 다를 수 있음 · 공연장·운수사·예매처와 무관
         </footer>
       </div>
     `;
 
     this.topbarEl = this.root.querySelector('#hud-topbar')!;
+    this.modeSwitchEl = this.root.querySelector('#hud-mode-switch')!;
     this.infoCardEl = this.root.querySelector('#hud-info-card')!;
+    this.transportInfoCardEl = this.root.querySelector('#transport-info-card')!;
+    this.transportSheetEl = this.root.querySelector('#transport-bottom-sheet')!;
     this.recordBarEl = this.root.querySelector('#hud-record-bar')!;
     this.bottomSheetEl = this.root.querySelector('#hud-bottom-sheet')!;
     this.sheetHandleSummaryEl = this.root.querySelector('#sheet-handle-summary')!;
@@ -125,12 +167,27 @@ export class HudController {
   public render(state: AppState): void {
     this.renderToast(state.statusToast);
     this.renderCaptureModal(state);
+    this.renderModeSwitch(state);
+
+    const isTransport = state.transportMode !== 'concert';
 
     // Clean Reels/Shorts recording mode
     this.topbarEl.classList.toggle('hidden', state.recordMode);
-    this.infoCardEl.classList.toggle('hidden', state.blueprintMode || state.recordMode);
+    this.modeSwitchEl.classList.toggle('hidden', state.recordMode);
+    this.infoCardEl.classList.toggle(
+      'hidden',
+      state.blueprintMode || state.recordMode || isTransport,
+    );
+    this.transportInfoCardEl.classList.toggle(
+      'hidden',
+      !isTransport || state.recordMode,
+    );
     this.infoCardEl.classList.toggle('collapsed', this.infoCollapsed);
-    this.bottomSheetEl.classList.toggle('hidden', state.blueprintMode || state.recordMode);
+    this.bottomSheetEl.classList.toggle(
+      'hidden',
+      state.blueprintMode || state.recordMode || isTransport,
+    );
+    this.transportSheetEl.classList.toggle('hidden', !isTransport || state.recordMode);
     this.recordBarEl.classList.toggle('hidden', !state.recordMode);
 
     if (state.recordMode) {
@@ -140,11 +197,53 @@ export class HudController {
 
     this.renderTopbar(state);
 
+    if (isTransport) {
+      const layout = state.transportConfigId
+        ? getTransportLayout(state.transportConfigId)
+        : null;
+      this.transportHud.render(state, layout);
+      return;
+    }
+
     if (!state.blueprintMode) {
       this.renderInfoCard(state);
       this.renderSheetHeader(state);
       this.renderSheetBody(state);
     }
+  }
+
+  private renderModeSwitch(state: AppState): void {
+    const key = state.transportMode;
+    if (key === this.lastModeSwitchKey) return;
+    this.lastModeSwitchKey = key;
+    const items: Array<{ mode: TransportMode; label: string }> = [
+      { mode: 'concert', label: '공연장' },
+      { mode: 'rail', label: 'KTX·SRT' },
+      { mode: 'bus', label: '고속버스' },
+      { mode: 'air', label: '비행기' },
+    ];
+    this.modeSwitchEl.innerHTML = `
+      <div class="mode-switch-tabs" role="tablist" aria-label="모드 선택">
+        ${items
+          .map(
+            (it) =>
+              `<button class="mode-switch-btn ${state.transportMode === it.mode ? 'active' : ''}" data-tmode="${it.mode}" role="tab" aria-selected="${state.transportMode === it.mode ? 'true' : 'false'}" type="button">${it.label}</button>`,
+          )
+          .join('')}
+      </div>
+      <span class="mode-switch-note">${
+        state.transportMode === 'concert'
+          ? '공연장 메인 · 교통수단 3D 좌석 시야'
+          : '교통수단 3D 좌석 시야 · 공연장은 상단 「공연장」'
+      }</span>
+    `;
+    this.modeSwitchEl
+      .querySelectorAll<HTMLButtonElement>('[data-tmode]')
+      .forEach((btn) => {
+        btn.addEventListener('click', () =>
+          this.actions.onSetTransportMode(btn.dataset.tmode as TransportMode),
+        );
+      });
   }
 
   private renderRecordBar(state: AppState): void {
@@ -206,6 +305,10 @@ export class HudController {
   }
 
   private renderTopbar(state: AppState): void {
+    if (state.transportMode !== 'concert') {
+      this.renderTransportTopbar(state);
+      return;
+    }
     const allVenues = getAllVenues();
     const presets = getPresetsForVenue(state.venueId);
     const key = [
@@ -290,6 +393,64 @@ export class HudController {
     this.topbarEl
       .querySelector('#btn-record-mode')
       ?.addEventListener('click', () => this.actions.onToggleRecordMode());
+    this.topbarEl
+      .querySelector('#btn-capture')
+      ?.addEventListener('click', () => this.actions.onCapturePng());
+    this.topbarEl
+      .querySelector('#btn-share')
+      ?.addEventListener('click', () => this.actions.onCopyShareUrl());
+  }
+
+  private renderTransportTopbar(state: AppState): void {
+    const configs = getTransportConfigsForMode(state.transportMode as 'rail' | 'bus' | 'air');
+    const key = [
+      'transport',
+      state.transportMode,
+      configs.map((c) => c.id).join(','),
+      state.transportConfigId ?? '',
+      state.viewMode,
+      state.mobileToolsOpen ? '1' : '0',
+    ].join('|');
+    if (key === this.lastTopbarKey) return;
+    this.lastTopbarKey = key;
+
+    const options = configs
+      .map(
+        (c) =>
+          `<option value="${c.id}" ${c.id === state.transportConfigId ? 'selected' : ''}>${c.name}</option>`,
+      )
+      .join('');
+
+    this.topbarEl.innerHTML = `
+      <div class="topbar-primary">
+        <div class="brand-mark">SEATVIEW <span>3D</span></div>
+        <select class="hud-select" id="sel-transport-config" aria-label="차량·기종 선택">${options}</select>
+        <button class="btn-outline mobile-only-btn ${state.mobileToolsOpen ? 'active' : ''}" id="btn-mobile-tools" type="button">${state.mobileToolsOpen ? '도구 닫기' : '도구'}</button>
+      </div>
+      <div class="topbar-collapsible ${state.mobileToolsOpen ? 'open' : ''}">
+        <div class="topbar-group">
+          <button class="btn-outline ${state.viewMode !== 'first-person' ? 'active' : ''}" id="btn-transport-overview" type="button">조감 3D</button>
+          <button class="btn-outline" id="btn-transport-seatmap" type="button">좌석 지도 · 제원</button>
+          <button class="btn-outline" id="btn-capture" type="button">PNG 저장</button>
+          <button class="btn-outline" id="btn-share" type="button">링크 복사</button>
+        </div>
+      </div>
+    `;
+
+    this.topbarEl
+      .querySelector<HTMLSelectElement>('#sel-transport-config')
+      ?.addEventListener('change', (e) =>
+        this.actions.onSelectTransportConfig((e.target as HTMLSelectElement).value),
+      );
+    this.topbarEl
+      .querySelector('#btn-mobile-tools')
+      ?.addEventListener('click', () => this.actions.onToggleMobileTools());
+    this.topbarEl
+      .querySelector('#btn-transport-overview')
+      ?.addEventListener('click', () => this.actions.onTransportBackOverview());
+    this.topbarEl
+      .querySelector('#btn-transport-seatmap')
+      ?.addEventListener('click', () => this.actions.onTransportOpenSeatMap());
     this.topbarEl
       .querySelector('#btn-capture')
       ?.addEventListener('click', () => this.actions.onCapturePng());

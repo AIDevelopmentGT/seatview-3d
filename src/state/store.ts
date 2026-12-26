@@ -16,6 +16,11 @@ import type {
   FrontPersonMode,
   StandingPlacementResult,
 } from '../engine/StandingEngine';
+import type {
+  TransportConfigDef,
+  TransportMode,
+  TransportSeatInfo,
+} from '../transport/types';
 
 export type SheetTab = 'viewer' | 'select' | 'specs';
 
@@ -69,6 +74,13 @@ export interface AppState {
   acousticsPlaying: boolean;
   acousticGenre: AcousticGenre;
   acoustics: AcousticEvaluation | null;
+
+  // Transport (KTX·SRT / 고속버스 / 비행기) sub-modes — 'concert' keeps the venue app untouched
+  transportMode: TransportMode;
+  transportConfigId: string | null;
+  transportSeatCode: string | null;
+  transportConfig: TransportConfigDef | null;
+  transportSeat: TransportSeatInfo | null;
 
   // Derived runtime data
   venue: VenueDefinition;
